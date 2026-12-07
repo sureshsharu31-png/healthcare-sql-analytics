@@ -339,6 +339,27 @@ SELECT
 FROM dept_metrics
 ORDER BY revenue_rank;
 
+-- Q21: 30-day readmissions using a self-join
+-- Cross-check for Q13
+
+SELECT
+    first_visit.patient_id,
+    first_visit.encounter_id AS index_encounter,
+    return_visit.encounter_id AS readmission_encounter,
+    ROUND(
+        EXTRACT(EPOCH FROM (
+            return_visit.admission_timestamp -
+            first_visit.discharge_timestamp
+        )) / 86400.0, 1
+    ) AS days_between
+FROM encounters AS first_visit
+JOIN encounters AS return_visit
+    ON return_visit.patient_id = first_visit.patient_id
+    AND return_visit.admission_timestamp > first_visit.discharge_timestamp
+    AND return_visit.admission_timestamp <=
+        first_visit.discharge_timestamp + INTERVAL '30 days'
+ORDER BY first_visit.patient_id;
+
 
 
 
